@@ -363,6 +363,14 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 #sig-app .mapp-thumb.noimg .ico { width: 44px; height: 44px; opacity: .8; }
 .mapp-step { position: absolute; left: 12px; top: 12px; background: var(--azul); color: #fff; font-size: 11px;
   font-weight: 700; letter-spacing: .4px; padding: 3px 10px; border-radius: 20px; box-shadow: var(--sombra-sm); }
+.mesa-apps.top { grid-template-columns: minmax(0,1fr); margin-bottom: 16px; }
+.mapp.destacado { flex-direction: row; }
+#sig-app .mapp.destacado .mapp-thumb { flex: 0 0 46%; aspect-ratio: auto; min-height: 230px; border-bottom: 0; border-right: 1px solid var(--borde); }
+.mapp.destacado .mapp-body { padding: 22px 26px; justify-content: center; }
+.mapp.destacado .mapp-body b { font-size: 18px; }
+.mapp.destacado .mapp-body p { font-size: 13.5px; max-width: 62ch; }
+.mapp.destacado .mapp-foot { margin-top: 0; padding-top: 18px; }
+.mapp-step.exec { background: var(--verde-700); }
 .mapp-body { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
 .mapp-body b { font-size: 15px; color: var(--tinta); font-weight: 650; line-height: 1.3; }
 .mapp-sub { font-size: 12px; color: var(--texto-suave); margin-top: 2px; }
@@ -388,6 +396,7 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 @media (max-width: 1180px) {
   .app-grid, .mesa-grid { grid-template-columns: 1fr; }
   .mesa-apps { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .mesa-apps.top { grid-template-columns: minmax(0,1fr); }
   .kpis { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 860px) {
@@ -406,6 +415,8 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
   .page-head h2 { font-size: 20px; }
   .meet { grid-template-columns: 52px minmax(0,1fr); }
   .mesa-apps { grid-template-columns: minmax(0,1fr); }
+  .mapp.destacado { flex-direction: column; }
+  #sig-app .mapp.destacado .mapp-thumb { flex: none; min-height: 0; aspect-ratio: 16 / 8; border-right: 0; border-bottom: 1px solid var(--borde); }
   .app-grid { grid-template-columns: minmax(0,1fr); }
   .year-head .y-title { font-size: 14.5px; }
   .m-actions { grid-column: 1 / -1; }
@@ -575,8 +586,7 @@ const APPS = [
   },
   {
     id: 'mesa_incidentes', grupo: 'incidentes', icono: 'calendar', especial: 'mesa',
-    titulo: 'Reuniones Mesa de Incidentes',
-    badge: 'NUEVO',
+    titulo: 'Control de Incidentes',
     desc: 'StoryMap minuta sesión G1 G2 asignación casos Power App',
     tags: ['Mesa', 'Minutas', 'StoryMap']
   },
@@ -639,7 +649,7 @@ const MESA = {
   // Aplicativos que soportan el ciclo de la mesa (url vacía = "Link pendiente")
   aplicativos: [
     {
-      paso: 1, tipo: 'app', icono: 'alert',
+      id: 'gestion', paso: 1, tipo: 'app', icono: 'alert',
       titulo: 'Gestión de casos de incidentes',
       sub: 'ArcGIS Experience · Gestión de Tareas SGP Incidentes',
       desc: 'Registro, seguimiento y control de los casos de incidentes prediales que se manejan en la mesa: visor territorial, gestión y avances, y revisión de nuevos incidentes.',
@@ -647,7 +657,7 @@ const MESA = {
       img: 'image2/mesa_gestion_casos.webp'
     },
     {
-      paso: 2, tipo: 'app', icono: 'map',
+      id: 'asignacion', paso: 2, tipo: 'app', icono: 'map',
       titulo: 'Asignación de casos a la sesión',
       sub: 'ArcGIS Experience · Incidentes',
       desc: 'Mapa operativo para asignar los casos que se exponen en cada sesión de la mesa, mediante la tabla relacionada de sesiones (filtro MesaSesion).',
@@ -655,12 +665,20 @@ const MESA = {
       img: 'image2/mesa_asignacion_casos.webp'
     },
     {
-      paso: 3, tipo: 'powerapps', icono: 'powerapps',
+      id: 'minutas', paso: 3, tipo: 'powerapps', icono: 'powerapps',
       titulo: 'SGP Minutas Mesa de Incidentes',
       sub: 'Power Apps · Power Automate',
       desc: 'Prepara la sesión y los asistentes, genera la minuta PDF, publica el archivo FINAL en SharePoint y lo envía a los participantes.',
       url: 'https://apps.powerapps.com/play/e/default-f402c82d-b1a3-4983-a2cc-d490bb898cb6/a/acb8e69f-3dfc-402d-939d-5d910dbee4bf?tenantId=f402c82d-b1a3-4983-a2cc-d490bb898cb6',
       img: 'image2/mesa_minutas_powerapp.webp'
+    },
+    {
+      id: 'dashboard', destacado: true, tipo: 'dashboard', icono: 'dashboard',
+      titulo: 'Dashboard Ejecutivo de Incidentes SGP',
+      sub: 'ArcGIS Dashboards · v1.2.2',
+      desc: 'Vista ejecutiva de la gestión vigente: casos abiertos frente al histórico, modalidad de gestión (Mesa / otras gerencias), foco de la Mesa con los casos que requieren decisión, acuerdos pendientes y control de brechas de calidad (QA).',
+      url: 'https://colbun.maps.arcgis.com/apps/dashboards/882daa7c9cc74d09b29bc89243a58c73',
+      img: 'image2/control_dashboard_ejecutivo.webp'
     }
   ],
 
@@ -848,6 +866,19 @@ function accion(url, tipo) {
     : `<span class="act off" title="Link aún no cargado">${ico(ic)} ${lbl} · Pendiente</span>`;
 }
 
+function tarjetaApp(ap) {
+  const chip = ap.destacado ? '<span class="mapp-step exec">Vista ejecutiva</span>' : `<span class="mapp-step">Paso ${ap.paso}</span>`;
+  const thumb = ap.img
+    ? `<button class="mapp-thumb" data-zoom="${esc(ap.img)}" aria-label="Ampliar imagen"><img src="${esc(ap.img)}" alt="${esc(ap.titulo)}" loading="lazy" decoding="async">${chip}</button>`
+    : `<div class="mapp-thumb noimg">${ico(ap.icono)}${chip}</div>`;
+  const accion = ap.url
+    ? `<a class="act story" href="${esc(ap.url)}" target="_blank" rel="noopener">${ico(ap.tipo)} ${ap.destacado ? 'Abrir dashboard' : 'Abrir aplicativo'}</a>`
+    : `<span class="act off" title="Link aún no cargado">${ico(ap.tipo)} Link pendiente</span>`;
+  return `<article class="card mapp${ap.destacado ? ' destacado' : ''}">${thumb}
+    <div class="mapp-body"><b>${esc(ap.titulo)}</b><span class="mapp-sub">${esc(ap.sub)}</span>
+      <p>${esc(ap.desc)}</p><div class="mapp-foot">${accion}</div></div></article>`;
+}
+
 function vistaMesa(a) {
   const todas = [...MESA.reuniones].sort((x, y) => y.fecha.localeCompare(x.fecha));
   const lista = estado.filtroMesa === 'todas' ? todas : todas.filter(r => r.tipo === estado.filtroMesa);
@@ -921,20 +952,10 @@ function vistaMesa(a) {
       <div class="card kpi"><div class="k-lbl">Minutas en SharePoint</div><div class="k-val">${nMin}<span style="font-size:15px;color:var(--texto-suave)"> / ${todas.length}</span></div><div class="k-sub">Formato PDF</div></div>
       <div class="card kpi"><div class="k-lbl">Histórico</div><div class="k-val">${todas.length}</div><div class="k-sub">${new Set(todas.map(r=>r.fecha.slice(0,4))).size} año(s) registrados</div></div>
     </div>
+    <h3 class="sec-title">Dashboard ejecutivo</h3>
+    <div class="mesa-apps top">${MESA.aplicativos.filter(ap => ap.destacado).map(tarjetaApp).join('')}</div>
     <h3 class="sec-title">Aplicativos de la mesa</h3>
-    <div class="mesa-apps">${MESA.aplicativos.map(ap => `
-      <article class="card mapp">
-        ${ap.img
-          ? `<button class="mapp-thumb" data-zoom="${esc(ap.img)}" aria-label="Ampliar imagen"><img src="${esc(ap.img)}" alt="${esc(ap.titulo)}" loading="lazy" decoding="async"><span class="mapp-step">Paso ${ap.paso}</span></button>`
-          : `<div class="mapp-thumb noimg">${ico(ap.icono)}<span class="mapp-step">Paso ${ap.paso}</span></div>`}
-        <div class="mapp-body">
-          <b>${esc(ap.titulo)}</b><span class="mapp-sub">${esc(ap.sub)}</span>
-          <p>${esc(ap.desc)}</p>
-          <div class="mapp-foot">${ap.url
-            ? `<a class="act story" href="${esc(ap.url)}" target="_blank" rel="noopener">${ico(ap.tipo)} Abrir aplicativo</a>`
-            : `<span class="act off" title="Link aún no cargado">${ico(ap.tipo)} Link pendiente</span>`}</div>
-        </div>
-      </article>`).join('')}
+    <div class="mesa-apps">${MESA.aplicativos.filter(ap => !ap.destacado).map(tarjetaApp).join('')}
     </div>
     <div class="mesa-grid">
       <section>
@@ -988,7 +1009,7 @@ function docCard(d) {
     : `<div class="lnk">${inner}<span class="rol">Pendiente</span></div>`;
 }
 function renderDrawer() {
-  const appUrl = k => (MESA.aplicativos[k === 'gestion' ? 0 : 2] || {});
+  const appUrl = k => (MESA.aplicativos.find(a => a.id === k) || {});
   const fases = FASES_MESA.map(f => {
     const ap = f.app ? appUrl(f.app) : null;
     return `<li class="fase"><span class="num">${f.n}</span><div>
