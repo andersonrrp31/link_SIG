@@ -591,7 +591,7 @@ const APPS = [
     tags: ['Mesa', 'Minutas', 'StoryMap']
   },
   {
-    id: 'tareas_sgp', grupo: 'incidentes', icono: 'alert',
+    id: 'tareas_sgp', grupo: 'incidentes', icono: 'alert', oculto: true,   // apagado: quitar 'oculto' para volver a mostrarlo
     titulo: 'Gestión de Tareas SGP Incidentes',
     links: [
       { tipo: 'app', label: 'Visor Tareas SGP Incidencias',       url: 'https://experience.arcgis.com/experience/42969c86dc8d44ed98235c430081f434' },
@@ -792,7 +792,7 @@ const parseFecha = f => { const [y, m, d] = f.split('-').map(Number); return new
 function renderNav(filtro = '') {
   const q = norm(filtro.trim());
   const html = GRUPOS.map(g => {
-    const items = APPS.filter(a => a.grupo === g.id &&
+    const items = APPS.filter(a => !a.oculto && a.grupo === g.id &&
       (!q || norm(a.titulo + ' ' + (a.tags || []).join(' ') + ' ' + (a.desc || '')).includes(q)));
     if (!items.length) return '';
     return `<div class="sb-group"><p class="sb-group-title">${g.titulo}</p>${items.map(a => `
@@ -811,7 +811,7 @@ function marcarActivo() {
 const estado = { id: null, filtroMesa: 'todas', aniosAbiertos: new Set([String(new Date().getFullYear())]) };
 
 function ir(id, { push = true } = {}) {
-  const app = APPS.find(a => a.id === id) || APPS[0];
+  const app = APPS.find(a => a.id === id && !a.oculto) || APPS.find(a => !a.oculto);
   estado.id = app.id;
   if (push && location.hash !== '#' + app.id) history.replaceState(null, '', '#' + app.id);
   const grupo = GRUPOS.find(g => g.id === app.grupo);
@@ -987,14 +987,6 @@ function vistaMesa(a) {
           <div class="docs">${MESA.documentos.map(d => d.url
             ? `<a class="doc" href="${esc(d.url)}" target="_blank" rel="noopener">${ico('pdf')} ${esc(d.label)}<small>Abrir</small></a>`
             : `<span class="doc" title="Documento aún no publicado">${ico('pdf')} ${esc(d.label)}<small>Pendiente</small></span>`).join('')}
-          </div>
-        </section>
-        <section class="card card-pad">
-          <h3>Relacionado</h3>
-          <div class="links">
-            <a class="lnk" data-tipo="app" href="#tareas_sgp" target="_self" data-ir="tareas_sgp">
-              <span class="lnk-ico">${ico('alert')}</span><span class="lnk-txt"><b>Gestión de Tareas SGP Incidentes</b><span>Ver en el portal</span></span><span class="lnk-go">${ico('chev')}</span>
-            </a>
           </div>
         </section>
       </aside>
